@@ -69,7 +69,7 @@ export async function login(req, res) {
 
     // SENDING REFRESH TOKEN AS COOKIE
 
-    res.cookie("refreshToken", refreshToken, {
+    res.cookie("refreshToken", hashedRefreshToken, {
       httpOnly: true,
       secure: true,
       sameSite: "strict",
@@ -87,6 +87,39 @@ export async function login(req, res) {
     res.status(500).json({
       success: false,
       message: err,
+    });
+  }
+}
+
+export async function getMe(req, res) {
+  try {
+    const token = req.headers.authorization?.split(" ")[1];
+    if (!token) {
+      return res.status(400).json({
+        success: false,
+        message: "Token Not Found",
+      });
+    }
+
+    const decoded = jwt.verify(token, config.JWT_SECRET_ACCESS);
+
+    const user = await userModel.findById(decoded.id);
+
+    res.status(200).json({
+      success: true,
+      email: user.email,
+    });
+  } catch (err) {
+    if (err.name === "TokenExpiredError") {
+      return res.status(400).json({
+        success: false,
+        message: "Token Expired",
+      });
+    }
+    res.status(500).json({
+      success: false,
+      message: err.message,
+      err,
     });
   }
 }
