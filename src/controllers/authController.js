@@ -61,7 +61,6 @@ export async function login(req, res) {
     const refreshToken = jwt.sign({ id: user._id }, config.JWT_SECRET_REFRESH, {
       expiresIn: "7d",
     });
-    const hashedRefreshToken = bcrypt.hash(refreshToken, 10);
 
     const accessToken = jwt.sign({ id: user._id }, config.JWT_SECRET_ACCESS, {
       expiresIn: "15m",
@@ -69,7 +68,7 @@ export async function login(req, res) {
 
     // SENDING REFRESH TOKEN AS COOKIE
 
-    res.cookie("refreshToken", hashedRefreshToken, {
+    res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
       secure: true,
       sameSite: "strict",
@@ -120,6 +119,51 @@ export async function getMe(req, res) {
       success: false,
       message: err.message,
       err,
+    });
+  }
+}
+
+export async function refreshToken(req, res) {
+  try {
+    const refreshToken = req.cookies.refreshToken;
+
+    if (!refreshToken) {
+      return res.status(401).json({
+        success: false,
+        message: "Refresh Token not found",
+      });
+    }
+
+    const decoded = jwt.verify(refreshToken, config.JWT_SECRET_REFRESH);
+
+    const newRefreshToken = jwt.sign(
+      { id: decoded.id },
+      config.JWT_SECRET_REFRESH,
+      { expiresIn: "10s" },
+    );
+
+    res.cookie("refreshToken", newRefreshToken, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "strict",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
+    res.status(200).json({
+      success: true,
+      decoded,
+      message: "Refresh Token generated Successully",
+    });
+  } catch (err) {
+    if (err.name === "TokenExpiredError") {
+      return res.status(402).json({
+        success: false,
+        message: "Refresh Token Expired!",
+      });
+    }
+    res.status(500).json({
+      success: false,
+      message: err.message,
     });
   }
 }
