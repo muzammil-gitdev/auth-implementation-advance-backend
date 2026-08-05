@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import config from "../config/config.js";
 
-export async function verifyAccessToken(req, res, next) {
+export default async function verifyAccessToken(req, res, next) {
   try {
     const authHeader = req.headers.authorization;
 
@@ -16,12 +16,7 @@ export async function verifyAccessToken(req, res, next) {
 
     const decoded = jwt.verify(accessToken, config.JWT_SECRET_ACCESS);
 
-    req.user = decoded;
-
-    res.status(200).json({
-      success: true,
-      decoded,
-    });
+    req.user = decoded.id;
     next();
   } catch (err) {
     if (err.message === "TokenExpiredError") {

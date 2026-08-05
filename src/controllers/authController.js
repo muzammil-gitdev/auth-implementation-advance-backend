@@ -1,6 +1,6 @@
 import userModel from "../models/userModel.js";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import jwt, { decode } from "jsonwebtoken";
 import config from "../config/config.js";
 
 export async function signup(req, res) {
@@ -92,17 +92,18 @@ export async function login(req, res) {
 
 export async function getMe(req, res) {
   try {
-    const token = req.headers.authorization?.split(" ")[1];
-    if (!token) {
-      return res.status(400).json({
-        success: false,
-        message: "Token Not Found",
-      });
-    }
+    // console.log(req.user);
+    // const token = req.headers.authorization?.split(" ")[1];
+    // if (!token) {
+    //   return res.status(400).json({
+    //     success: false,
+    //     message: "Token Not Found",
+    //   });
+    // }
+    // const decoded = jwt.verify(token, config.JWT_SECRET_ACCESS);
 
-    const decoded = jwt.verify(token, config.JWT_SECRET_ACCESS);
-
-    const user = await userModel.findById(decoded.id);
+    // const user = await userModel.findById(decoded.id);
+    const user = await userModel.findById(req.user);
 
     res.status(200).json({
       success: true,
@@ -139,8 +140,11 @@ export async function refreshToken(req, res) {
     const newRefreshToken = jwt.sign(
       { id: decoded.id },
       config.JWT_SECRET_REFRESH,
-      { expiresIn: "7ds" },
+      { expiresIn: "7d" },
     );
+    const accessToken = jwt.sign({ id: decoded.id }, config.JWT_SECRET_ACCESS, {
+      expiresIn: "15m",
+    });
 
     res.cookie("refreshToken", newRefreshToken, {
       httpOnly: true,
@@ -151,8 +155,8 @@ export async function refreshToken(req, res) {
 
     res.status(200).json({
       success: true,
-      decoded,
-      message: "Refresh Token generated Successully",
+      accessToken,
+      message: "AT generated Successully",
     });
   } catch (err) {
     if (err.name === "TokenExpiredError") {
