@@ -7,5 +7,6 @@ authRouter.post("/signup", authController.signup);
 authRouter.post("/login", authController.login);
 authRouter.get("/me", verifyAccessToken, authController.getMe);
 authRouter.get("/refresh-token", authController.refreshToken);
+authRouter.post("/logout", authController.logout);
 
 export default authRouter;

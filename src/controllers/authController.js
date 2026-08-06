@@ -41,7 +41,7 @@ export async function login(req, res) {
     const user = await userModel.findOne({ email });
 
     if (!user) {
-      return res.status(409).json({
+      return res.status(401).json({
         success: false,
         message: "User not found",
       });
@@ -165,6 +165,25 @@ export async function refreshToken(req, res) {
         message: "Refresh Token Expired!",
       });
     }
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+}
+
+export async function logout(req, res) {
+  try {
+    res.clearCookie("refreshToken", {
+      httpOnly: true,
+      secure: true,
+      sameSite: "none",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+    res.status(200).json({
+      success: true,
+    });
+  } catch (err) {
     res.status(500).json({
       success: false,
       message: err.message,
