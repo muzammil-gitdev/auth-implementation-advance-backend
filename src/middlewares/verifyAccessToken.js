@@ -25,7 +25,7 @@ export default async function verifyAccessToken(req, res, next) {
         message: "Access Token Expired",
       });
     }
-    res.status(400).json({
+    res.status(401).json({
       success: false,
       message: err.message,
     });

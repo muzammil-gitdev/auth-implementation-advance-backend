@@ -143,7 +143,7 @@ export async function refreshToken(req, res) {
       { expiresIn: "7d" },
     );
     const accessToken = jwt.sign({ id: decoded.id }, config.JWT_SECRET_ACCESS, {
-      expiresIn: "15m",
+      expiresIn: "5s",
     });
 
     res.cookie("refreshToken", newRefreshToken, {
